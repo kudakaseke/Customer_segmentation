@@ -1,0 +1,7 @@
+First Steps
+1. Install the required packages:
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+Second Step
+-RUN on powershell >> .\.venv\Scripts\python.exe app.py
+-  Running on http://127.0.0.1:5513

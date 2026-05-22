@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Customer Segmentation</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <h1>Customer Segmentation System</h1>
+      <p class="muted">Upload CSV, choose features, and segment customers using KMeans.</p>
+
+      {% if error %}
+      <div class="alert">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" class="grid">
+        <label>
+          <span>Dataset (CSV)</span>
+          <input type="file" name="dataset" accept=".csv" required />
+        </label>
+
+        {% if numeric_columns and numeric_columns|length > 0 %}
+        <fieldset>
+          <legend>Select Features (numeric)</legend>
+          <div class="feature-grid">
+            {% for col in numeric_columns %}
+            <label class="checkbox">
+              <input type="checkbox" name="features" value="{{ col }}"
+                {% if col in selected_columns %}checked{% endif %} />
+              {{ col }}
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% endif %}
+
+        <label>
+          <span>Number of Segments (2-10)</span>
+          <input type="number" name="n_clusters" min="2" max="10" value="{{ n_clusters }}" />
+        </label>
+
+        <button type="submit">Run Segmentation</button>
+      </form>
+    </section>
+
+    {% if result_ready %}
+    <section class="card">
+      <h2>Results</h2>
+      <div class="stats">
+        <div><strong>Features:</strong> {{ selected_columns|join(', ') }}</div>
+        <div><strong>Segments:</strong> {{ n_clusters }}</div>
+        <div><strong>Silhouette Score:</strong> {{ silhouette if silhouette is not none else 'N/A' }}</div>
+      </div>
+
+      <h3>Cluster Sizes</h3>
+      <ul>
+        {% for k, v in cluster_counts.items() %}
+        <li>Segment {{ k }}: {{ v }} customers</li>
+        {% endfor %}
+      </ul>
+
+      <form method="post" action="{{ url_for('download') }}">
+        <input type="hidden" name="download_token" value="{{ download_token }}" />
+        <button type="submit" class="secondary">Download Segmented CSV</button>
+      </form>
+
+      <h3>Preview (Top 20 Rows)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {% for col in columns %}
+              <th>{{ col }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in preview %}
+            <tr>
+              {% for col in columns %}
+              <td>{{ row[col] }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>
